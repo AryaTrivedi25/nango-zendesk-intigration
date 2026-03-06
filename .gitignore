@@ -1,0 +1,15 @@
+# Environment Variables
+.env
+
+# Virtual Environment
+venv/
+env/
+
+# Python Cache
+__pycache__/
+*.pyc
+
+# Logs and outputs
+*.txt
+*.json
+!requirements.txt
