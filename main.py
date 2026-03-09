@@ -1,7 +1,7 @@
 import os
 import httpx
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from dotenv import load_dotenv
 
 # Load environment variables
@@ -16,10 +16,31 @@ PROVIDER_CONFIG_KEY = os.getenv("NANGO_PROVIDER_CONFIG_KEY")
 
 # Data model representing the email you want to turn into a ticket
 class EmailPayload(BaseModel):
-    subject: str
-    body: str
-    requester_email: str
-    requester_name: str
+    subject: str = Field(
+        ..., 
+        min_length=1, 
+        max_length=150, 
+        strip_whitespace=True,
+        description="The subject of the Zendesk ticket. Zendesk recommends keeping it concise."
+    )
+    body: str = Field(
+        ..., 
+        min_length=1, 
+        strip_whitespace=True,
+        description="The content of the ticket comment. Cannot be empty."
+    )
+    requester_email: str = Field(
+        ..., 
+        pattern=r"^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$", 
+        description="Zendesk requires a valid email strictly to identify the requester."
+    )
+    requester_name: str = Field(
+        ..., 
+        min_length=1, 
+        max_length=255, 
+        strip_whitespace=True, 
+        description="Name of the requester. Essential for Zendesk to create/link user accounts."
+    )
 
 @app.post("/process-email")
 async def process_email_to_zendesk(email: EmailPayload):
